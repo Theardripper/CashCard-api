@@ -8,7 +8,7 @@ import lombok.*;
 @Getter
 @Setter
 @Entity
-@Table(name = "cashcard")
+@Table(name = "cashcards")
 public class CashCard {
 
     @Id
