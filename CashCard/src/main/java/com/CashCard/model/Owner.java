@@ -10,7 +10,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Getter
 @Setter
-@Table(name="owners")
+@Table(name = "owners")
 public class Owner {
 
     @Id

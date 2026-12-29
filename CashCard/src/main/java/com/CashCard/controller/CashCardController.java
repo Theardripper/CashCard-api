@@ -1,65 +1,53 @@
 package com.CashCard.controller;
 
-import com.CashCard.model.CashCard;
-import com.CashCard.repository.CashCardRepository;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpEntity;
+import com.CashCard.dto.request.CashCardRequestDTO;
+import com.CashCard.dto.response.CashCardResponseDTO;
+import com.CashCard.service.CashCardService;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
-import java.util.Optional;
-import java.net.URI;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
-@RequestMapping("/cashcards")
+@RequestMapping("/api/cashcards")
 public class CashCardController {
-    private final CashCardRepository cashCardRepository;
 
-    public CashCardController(CashCardRepository cashCardRepository){
-        this.cashCardRepository = cashCardRepository;
+    private final CashCardService cashCardService;
+
+    @Autowired
+    public CashCardController(CashCardService cashCardService){
+        this.cashCardService = cashCardService;
     }
 
-    @GetMapping("/{requestId}")
-    public ResponseEntity<CashCard> findById(@PathVariable Long requestId){
-        Optional<CashCard> cashCardOptional = cashCardRepository.findById(requestId);
-        if(cashCardOptional.isPresent()){
-            return ResponseEntity.ok(cashCardOptional.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    @PostMapping
+    public ResponseEntity<CashCardResponseDTO> create(@Valid @RequestBody CashCardResponseDTO dto){
+        CashCardResponseDTO created = cashCardService.create(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @GetMapping
-    private ResponseEntity<List<CashCard>> findAll(Pageable pageable) {
-        Page<CashCard> page = cashCardRepository.findAll(
-                PageRequest.of(
-                        pageable.getPageNumber(),
-                        pageable.getPageSize()
-                ));
-        return ResponseEntity.ok(page.getContent());
+    public ResponseEntity<List<CashCardResponseDTO>> findAll(){
+        return ResponseEntity.ok(cashCardService.findAll());
     }
 
-
-    @PostMapping
-    private ResponseEntity<Void> createCashCard(@RequestBody CashCard newCashCardRequest, UriComponentsBuilder ucb){
-        CashCard savedCashCard = cashCardRepository.save(newCashCardRequest);
-        URI locationOfNewCashCard = ucb
-                .path("cashcards/{id}")
-                .buildAndExpand(savedCashCard.id())
-                .toUri();
-        return ResponseEntity.created(locationOfNewCashCard).build();
+    @GetMapping("/{id}")
+    public ResponseEntity<CashCardResponseDTO> findById(@PathVariable Long id){
+        return ResponseEntity.ok(cashCardService.findById(id));
     }
 
-    HttpEntity<CashCard> request = new HttpEntity<>(cashCardUpdate);
+    @PutMapping("/{id}")
+    public ResponseEntity<CashCardResponseDTO> update(@PathVariable Long id, @Valid @RequestBody
+                                                      CashCardRequestDTO dto){
+        return ResponseEntity.ok(cashCardService.update(id, dto));
+    }
 
-    @PutMapping("/{requestedId}")
-    private ResponseEntity<Void> putCashCard(@PathVariable Long requestedId, @RequestBody CashCard cashCardUpdate) {
-        // just return 204 NO CONTENT for now.
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id){
+        cashCardService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
 }
